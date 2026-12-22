@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neuf courbes</title>
+<meta name="claude:search" content="Un studio de musique (DAW) dans le navigateur où chaque son est une courbe mathématique : spirale du kick, corde, figure de Lissajous, relief d'un filtre, soleil de l'écrêtage. On tire la courbe et sa formule pour changer le son. Fond noir, traits ivoire, un seul ambre. Séquenceur 4 x 4, partition où l’on glisse pour dessiner et choisir plusieurs notes, roue des rythmes d’Euclide, spirale des notes, motifs, morceau, plein écran, export WAV par piste. Autres noms : synthétiseur visuel, techno en équations.">
+<meta name="description" content="Un petit studio de techno dans le navigateur, où chaque son est une équation que l'on tire à la souris.">
+<meta property="og:title" content="Neuf courbes"><meta property="og:description" content="Un petit studio de techno dans le navigateur, où chaque son est une équation que l'on tire à la souris."><meta property="og:image" content="https://adriengibert.github.io/neuf-courbes/apercu.jpg">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32'/%3E%3Cg fill='none' stroke='%23f7f9fb' stroke-width='2'%3E%3Ccircle cx='16' cy='16' r='12'/%3E%3Ccircle cx='16' cy='16' r='6'/%3E%3C/g%3E%3Cpath d='M16 16L24 8' stroke='%23ffb261' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="toile" aria-hidden="true"></canvas>
+
+<header id="barre">
+  <h1>Neuf courbes</h1>
+  <button id="jouer" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="jouer-ic" d="M4 2.5v11l9-5.5z"/></svg><span>Lecture</span></button>
+  <label class="champ">Tempo <input id="bpm" type="number" min="60" max="220" step="1" inputmode="numeric"></label>
+  <div class="choix" role="radiogroup" aria-label="Ce que joue la lecture"><button id="mode-motif" role="radio">Motif</button><button id="mode-morceau" role="radio">Morceau</button></div>
+  <label class="champ">Volume <input id="volume" type="range" min="0" max="1" step="0.01"></label>
+  <span class="pousse"></span>
+  <button id="defaire" title="Ctrl+Z">Annuler</button>
+  <button id="refaire" title="Ctrl+Y">Rétablir</button>
+  <button id="zero">Tout à zéro</button>
+  <button id="b-aide" title="Touche ?">Gestes</button>
+  <button id="b-projet">Projet</button>
+  <button id="b-export">Exporter</button>
+  <button id="b-spectacle" title="Touche F">Spectacle</button>
+</header>
+
+<main>
+  <section id="mosaique" aria-label="Les neuf courbes : huit pistes et la sortie"></section>
+
+  <section id="centre" aria-label="La courbe choisie">
+    <h2 id="nom"></h2>
+    <div id="formule"></div>
+    <div id="valeurs"></div>
+    <div id="plateau">
+      <div id="etapes" class="choix" role="radiogroup" aria-label="Les étapes de ce son"></div>
+      <div id="scene" tabindex="0" role="application"><div id="codes" hidden></div></div>
+    </div>
+    <p id="aide" class="note"></p>
+    <div id="reglages"></div>
+  </section>
+
+  <section id="ecriture" aria-label="Le rythme et les notes de la piste choisie">
+    <div class="rang"><h2 id="grille-nom"></h2><span class="pousse"></span><button id="varier" title="Change un petit détail au hasard. Annuler revient en arrière.">Varier</button><button id="partout" title="Recopie cette mesure dans les autres">Partout</button><button id="vider">Vider</button></div>
+    <div id="grille" role="group" aria-label="Les seize cases de la mesure"></div>
+    <label class="champ large">Force <input id="force" type="range" min="0.1" max="1" step="0.01"></label>
+    <div class="rang"><div id="vues" class="choix" role="radiogroup" aria-label="Ce qu’on règle"><button id="vue-gamme" role="radio"></button><button id="vue-roue" role="radio">la roue</button></div><span class="pousse"></span><span id="pour-gamme"><button id="oct-moins">Plus grave</button><button id="oct-plus">Plus aigu</button></span><span id="pour-roue"><button id="roue-moins">Moins</button><button id="roue-plus">Plus</button></span></div>
+    <div id="spirale" tabindex="0" role="slider" aria-label="Note" aria-valuemin="0" aria-valuemax="127"></div>
+    <div id="bloc-roue"><div id="roue" tabindex="0" role="slider" aria-label="Nombre de notes dans la mesure" aria-valuemin="0" aria-valuemax="16"></div><div id="roue-loi"></div><p id="roue-dit" class="note"></p></div>
+  </section>
+
+  <section id="partition" aria-label="La partition : toutes les pistes">
+    <div class="rang">
+      <div id="motifs" class="choix" role="radiogroup" aria-label="Motif"></div><button id="motif-plus" title="Copie ce motif dans un nouveau">Copier</button>
+      <div id="outils" class="choix" role="radiogroup" aria-label="Ce que fait la souris"><button id="o-dessiner" role="radio">Dessiner</button><button id="o-choisir" role="radio" title="Ou garde Ctrl appuyé">Choisir</button></div>
+      <p id="geste" class="note"></p><div id="actions" class="rang" hidden><span id="combien"></span><button data-a="dupliquer" title="Ctrl+B">Dupliquer</button><button data-a="bas" title="Flèche bas">Plus bas</button><button data-a="haut" title="Flèche haut">Plus haut</button><button data-a="suppr" title="Suppr">Supprimer</button><button data-a="lacher" title="Échap">Lâcher</button></div>
+      <span class="pousse"></span>
+      <div id="tour" class="rang"><span class="note">Mesures</span><button id="mes-moins" aria-label="Enlever la dernière mesure">−</button><output id="mes-n"></output><button id="mes-plus" aria-label="Ajouter une mesure">+</button></div>
+    </div>
+    <div id="mesures" role="radiogroup" aria-label="Mesure"></div>
+    <div id="pistes" role="application" aria-label="Toutes les notes du motif. Au clavier, utilise les seize cases."></div>
+  </section>
+
+  <section id="fil" aria-label="L’onde qu’on entend"></section>
+
+  <section id="morceau" aria-label="Morceau">
+    <div class="rang"><h2>le morceau</h2><p class="note">Une case = une mesure. Clique sur un numéro pour partir de là.</p><span class="pousse"></span><input id="motif-nom" aria-label="Nom du motif choisi" maxlength="16" autocomplete="off"><button id="motif-moins">Supprimer ce motif</button></div>
+    <div id="plan"></div>
+  </section>
+</main>
+
+<dialog id="d-aide"><form method="dialog"><h2>Les gestes</h2>
+  <p class="note">Les mêmes que dans FL Studio, sur la partition comme sur les seize cases.</p>
+  <dl>
+    <dt>Glisser</dt><dd>dessine des notes sur tout le trajet</dd>
+    <dt>Clic droit, glisser</dt><dd>efface</dd>
+    <dt>Ctrl, glisser</dt><dd>choisit toutes les notes du cadre</dd>
+    <dt>Tirer une note choisie</dt><dd>déplace tout le groupe</dd>
+    <dt>Maj, tirer</dt><dd>en laisse une copie sur place</dd>
+    <dt>Tirer le bord droit</dt><dd>allonge la note</dd>
+    <dt>Ctrl B</dt><dd>duplique juste après</dd>
+    <dt>Ctrl C, Ctrl V</dt><dd>copie, puis colle sous la souris</dd>
+    <dt>Ctrl A</dt><dd>choisit toute la piste, puis tout le motif</dd>
+    <dt>Flèches</dt><dd>déplacent le groupe, ou changent sa note</dd>
+    <dt>Double-clic</dt><dd>remet un réglage à sa valeur d’origine</dd>
+    <dt>Espace</dt><dd>lecture ou stop</dd>
+    <dt>F</dt><dd>spectacle : la courbe en grand</dd>
+  </dl>
+  <p class="note">Les lettres du clavier jouent la piste choisie.</p>
+  <div class="rang"><button class="fort">Compris</button></div></form></dialog>
+
+<dialog id="d-export"><form method="dialog"><h2>Exporter</h2>
+  <label class="coche"><input type="radio" name="quoi" value="motif" checked> Le motif, en boucle parfaite</label>
+  <label class="coche"><input type="radio" name="quoi" value="morceau"> Le morceau entier</label>
+  <label class="coche"><input type="checkbox" id="separees" checked> Ajouter chaque piste séparée, pour FL Studio</label>
+  <p class="note" id="ex-etat">WAV 32 bits, 44,1 kHz, rangés dans un zip.</p><progress id="ex-prog" max="1" value="0" hidden></progress>
+  <div class="rang"><button id="ex-go" type="button" class="fort">Fabriquer le zip</button><button>Fermer</button></div></form></dialog>
+
+<dialog id="d-projet"><form method="dialog"><h2>Projet</h2>
+  <p class="note">Ce navigateur garde ton travail tout seul. Pour l’avoir ailleurs, enregistre un fichier.</p>
+  <label class="bloc">Nom <input id="pr-nom" maxlength="40" autocomplete="off"></label>
+  <div class="rang"><button id="pr-save" type="button" class="fort">Enregistrer un fichier</button><button id="pr-copie" type="button">Copier le texte</button></div>
+  <label class="bloc">Ouvrir un fichier <input id="pr-open" type="file" accept=".json,application/json"></label>
+  <label class="bloc">ou coller un projet copié <textarea id="pr-colle" rows="3" spellcheck="false"></textarea></label>
+  <p class="note" id="pr-err" role="status"></p>
+  <div class="rang"><button id="pr-coller" type="button">Ouvrir le texte collé</button><button id="pr-neuf" type="button">Revenir à la session de départ</button><button>Fermer</button></div></form></dialog>
+
+<button id="quitter">Quitter</button>
+<p id="avis" role="status" aria-live="polite"></p>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="moteur.js"></script>
+<script src="sons.js"></script>
+<script src="dessin.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
