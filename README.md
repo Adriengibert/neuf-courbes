@@ -13,6 +13,7 @@ Un petit studio de techno dans le navigateur, où chaque son est une équation. 
 - Une roue qui répartit les notes le plus régulièrement possible (rythmes euclidiens).
 - Un mode spectacle, plein écran, qui passe d'une courbe à l'autre pendant la lecture.
 - Export WAV 32 bits, 44,1 kHz : le motif en boucle ou le morceau, avec les pistes séparées.
+- En français ou en anglais, selon la langue du navigateur, avec un choix FR / EN dans la barre. Les textes anglais sont dans `langue.js`.
 
 ## Les gestes
 

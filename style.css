@@ -44,6 +44,8 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 #barre { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; padding: 8px 24px; background: #000; }
 #jouer { display: flex; align-items: center; gap: 8px; color: #000; background: var(--ivoire); min-width: 108px; padding: 0 14px 0 11px; }
 #jouer svg { width: 16px; height: 16px; } #jouer path { fill: #000; }
+#langue { flex-wrap: nowrap; } #langue button { padding: 0 6px; }
+@media (min-width: 1344px) and (max-width: 1460px) { #barre > .pousse ~ * { margin-left: -9px; } } /* la place du choix de langue, sur une seule ligne */
 
 main { display: grid; gap: 10px 36px; padding: 4px 24px 40px; grid-template-columns: minmax(300px, 27vw) minmax(0, 1fr) minmax(300px, 25vw); grid-template-areas: "mo ce ec" "pa pa pa" "fi fi fi" "ar ar ar"; }
 #mosaique { grid-area: mo; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 2px 8px; }
